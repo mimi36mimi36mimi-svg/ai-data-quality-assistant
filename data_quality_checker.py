@@ -69,6 +69,10 @@ def check_non_numeric_in_numeric_cols(df: pd.DataFrame) -> list[dict]:
     issues = []
     for col in df.columns:
         col_name = str(col).strip().lower()
+        # Sales personnel labels are text, not sales amounts.
+        normalized_name = re.sub(r"[\s_-]+", "_", col_name)
+        if re.fullmatch(r"sales_(?:rep|representative)(?:_name)?", normalized_name):
+            continue
         series = df[col]
         # Include known numeric fields even if many entries are malformed.
         looks_numeric = (
